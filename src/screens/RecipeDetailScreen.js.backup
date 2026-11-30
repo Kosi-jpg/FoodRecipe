@@ -1,0 +1,273 @@
+import React from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+} from "react-native";
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from "react-native-responsive-screen";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigation } from "@react-navigation/native";
+import { toggleFavorite } from "../redux/favoritesSlice";
+
+const recipeKey = (item) =>
+  String(item?.idFood ?? item?.id ?? item?.recipeId ?? item?.title ?? "");
+
+export default function RecipeDetailScreen({ route }) {
+  const recipe = route.params || {};
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
+
+  const favorites = useSelector(
+    (state) => state.favorites.favoriterecipes || []
+  );
+
+  const isFavourite = favorites.some(
+    (item) => recipeKey(item) === recipeKey(recipe)
+  );
+
+  const ingredients = Array.isArray(recipe.ingredients)
+    ? recipe.ingredients
+    : [];
+
+  const rawInstructions =
+    recipe.recipeInstructions ||
+    recipe.instructions ||
+    recipe.description ||
+    recipe.cookingDescription ||
+    "";
+
+  const steps = Array.isArray(rawInstructions)
+    ? rawInstructions
+    : String(rawInstructions)
+        .split(/\r?\n+/)
+        .map((line) => line.trim())
+        .filter((line) => line && !/^\d+\.?$/.test(line))
+        .map((line) => line.replace(/^\d+[\.\)]\s*/, ""));
+
+  const title = recipe.recipeName || recipe.title || "Untitled recipe";
+  const category = recipe.recipeCategory || recipe.category || "Recipe";
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.imageContainer}>
+        {recipe.recipeImage ? (
+          <Image source={{ uri: recipe.recipeImage }} style={styles.recipeImage} />
+        ) : (
+          <View style={styles.imagePlaceholder}>
+            <Text style={styles.placeholderText}>Recipe image unavailable</Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.topButtonsContainer}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.actionButton}>
+          <Text style={styles.actionText}>Back</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => dispatch(toggleFavorite(recipe))}
+          style={styles.actionButton}
+          accessibilityLabel={isFavourite ? "Remove from favourites" : "Add to favourites"}
+        >
+          <Text style={styles.favoriteText}>{isFavourite ? "♥" : "♡"}</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.contentContainer}>
+        <Text style={styles.recipeTitle}>{title}</Text>
+        <Text style={styles.recipeCategory}>
+          {category}{recipe.recipeOrigin ? ` • ${recipe.recipeOrigin}` : ""}
+        </Text>
+
+        <View style={styles.infoGrid}>
+          <View style={styles.infoCard}>
+            <Text style={styles.infoLabel}>PREP TIME</Text>
+            <Text style={styles.infoValue}>{recipe.prepTime || "Not listed"}</Text>
+          </View>
+          <View style={styles.infoCard}>
+            <Text style={styles.infoLabel}>COOK TIME</Text>
+            <Text style={styles.infoValue}>{recipe.cookTime || "Not listed"}</Text>
+          </View>
+          <View style={styles.infoCard}>
+            <Text style={styles.infoLabel}>SERVINGS</Text>
+            <Text style={styles.infoValue}>
+              {recipe.servings ? `${recipe.servings} people` : "Not listed"}
+            </Text>
+          </View>
+          <View style={styles.infoCard}>
+            <Text style={styles.infoLabel}>DIFFICULTY</Text>
+            <Text style={styles.infoValue}>{recipe.difficulty || "Not listed"}</Text>
+          </View>
+        </View>
+
+        {recipe.cookingDescription ? (
+          <Text style={styles.description}>{recipe.cookingDescription}</Text>
+        ) : null}
+
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Ingredients</Text>
+          <Text style={styles.helperText}>Check each ingredient before you begin.</Text>
+          {ingredients.length > 0 ? (
+            ingredients.map((item, index) => (
+              <View key={`${item.ingredientName || item.name || "ingredient"}-${index}`} style={styles.ingredientItem}>
+                <Text style={styles.bullet}>✓</Text>
+                <Text style={styles.ingredientText}>
+                  {item.ingredientName || item.name || String(item)}
+                  {item.measure ? ` — ${item.measure}` : ""}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.bodyText}>Ingredients have not been added for this recipe yet.</Text>
+          )}
+        </View>
+
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Step-by-step instructions</Text>
+          <Text style={styles.helperText}>
+            Read all the steps first. Ask an adult to help with knives, hot pans and ovens.
+          </Text>
+          {steps.length > 0 ? (
+            steps.map((step, index) => (
+              <View key={`step-${index}`} style={styles.stepItem}>
+                <View style={styles.stepNumber}>
+                  <Text style={styles.stepNumberText}>{index + 1}</Text>
+                </View>
+                <Text style={styles.stepText}>{step}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.bodyText}>Instructions have not been added for this recipe yet.</Text>
+          )}
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F7F9F7" },
+  scrollContent: { paddingBottom: 40 },
+  imageContainer: { alignItems: "center" },
+  recipeImage: {
+    width: wp(100),
+    height: hp(34),
+    backgroundColor: "#E5E7EB",
+  },
+  imagePlaceholder: {
+    width: wp(100),
+    height: hp(28),
+    backgroundColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  placeholderText: { color: "#6B7280" },
+  topButtonsContainer: {
+    position: "absolute",
+    top: hp(4),
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: wp(5),
+  },
+  actionButton: {
+    backgroundColor: "#FFFFFF",
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderRadius: 22,
+    elevation: 2,
+  },
+  actionText: { color: "#333333", fontWeight: "600" },
+  favoriteText: { color: "#E11D48", fontSize: 21 },
+  contentContainer: { paddingHorizontal: wp(5), paddingTop: hp(2.5) },
+  recipeTitle: { fontSize: hp(3), fontWeight: "bold", color: "#26352B" },
+  recipeCategory: {
+    fontSize: hp(1.8),
+    color: "#6B8B72",
+    marginTop: 6,
+    marginBottom: hp(2),
+  },
+  infoGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginBottom: hp(1.5),
+  },
+  infoCard: {
+    width: "48%",
+    backgroundColor: "#EAF3EA",
+    padding: 13,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  infoLabel: { fontSize: 10, color: "#66806B", fontWeight: "700" },
+  infoValue: { fontSize: hp(1.7), color: "#26352B", fontWeight: "600", marginTop: 5 },
+  description: {
+    fontSize: hp(1.8),
+    color: "#59665C",
+    lineHeight: hp(2.6),
+    marginTop: 8,
+  },
+  sectionContainer: { marginTop: hp(2.5) },
+  sectionTitle: {
+    fontSize: hp(2.5),
+    fontWeight: "bold",
+    color: "#26352B",
+    marginBottom: 7,
+  },
+  helperText: {
+    fontSize: hp(1.55),
+    color: "#748077",
+    lineHeight: hp(2.3),
+    marginBottom: 12,
+  },
+  ingredientItem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    backgroundColor: "#FFFFFF",
+    padding: 13,
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+  bullet: { color: "#2E7D32", fontWeight: "bold", marginRight: 10 },
+  ingredientText: {
+    flex: 1,
+    fontSize: hp(1.75),
+    color: "#374151",
+    lineHeight: hp(2.5),
+  },
+  stepItem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    backgroundColor: "#FFFFFF",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  stepNumber: {
+    width: 29,
+    height: 29,
+    borderRadius: 15,
+    backgroundColor: "#2E7D32",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  stepNumberText: { color: "#FFFFFF", fontWeight: "bold" },
+  stepText: {
+    flex: 1,
+    fontSize: hp(1.75),
+    color: "#374151",
+    lineHeight: hp(2.7),
+  },
+  bodyText: { fontSize: hp(1.8), color: "#4B5563", lineHeight: hp(2.8) },
+});

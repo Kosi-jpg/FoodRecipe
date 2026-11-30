@@ -1,8 +1,10 @@
 import * as React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+
 import HomeScreen from "../screens/HomeScreen";
 import WelcomeScreen from "../screens/WelcomeScreen";
+import AuthScreen from "../screens/AuthScreen";
 import MyRecipeScreen from "../screens/MyRecipeScreen";
 import CustomRecipesScreen from "../screens/CustomRecipesScreen";
 import RecipesFormScreen from "../screens/RecipesFormScreen";
@@ -18,8 +20,9 @@ function AppNavigation() {
         initialRouteName="Welcome"
         screenOptions={{ headerShown: false }}
       >
-        <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        <Stack.Screen name="Auth" component={AuthScreen} />
+        <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} />
         <Stack.Screen name="MyFood" component={MyRecipeScreen} />
         <Stack.Screen name="CustomRecipesScreen" component={CustomRecipesScreen} />

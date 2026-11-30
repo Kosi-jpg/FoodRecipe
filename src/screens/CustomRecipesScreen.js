@@ -1,3 +1,4 @@
+import { useTheme } from "../context/ThemeContext";
 import React from "react";
 import {
   View,
@@ -19,6 +20,7 @@ const recipeKey = (item) =>
   String(item?.idFood ?? item?.id ?? item?.recipeId ?? item?.title ?? "");
 
 export default function CustomRecipesScreen() {
+  const { isDark, colors, toggleTheme } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
   const dispatch = useDispatch();
@@ -30,8 +32,8 @@ export default function CustomRecipesScreen() {
 
   if (!recipe) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>No recipe details available.</Text>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <Text style={[styles.title, { color: colors.text }]}>No recipe details available.</Text>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
@@ -45,14 +47,14 @@ export default function CustomRecipesScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
       {recipe.image ? (
         <Image source={{ uri: recipe.image }} style={styles.recipeImage} />
       ) : (
-        <View style={styles.imagePlaceholder}>
+        <View style={[styles.imagePlaceholder, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text>No image provided</Text>
         </View>
       )}
@@ -71,10 +73,10 @@ export default function CustomRecipesScreen() {
       </View>
 
       <View style={styles.contentContainer}>
-        <Text style={styles.title}>{recipe.title}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{recipe.title}</Text>
         <View style={styles.sectionContainer}>
-          <Text style={styles.sectionTitle}>Content</Text>
-          <Text style={styles.contentText}>{recipe.description}</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Content</Text>
+          <Text style={[styles.contentText, { color: colors.text }]}>{recipe.description}</Text>
         </View>
       </View>
     </ScrollView>

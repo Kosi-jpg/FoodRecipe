@@ -1,3 +1,4 @@
+import { useTheme } from "../context/ThemeContext";
 import React, { useState } from "react";
 import {
   View,
@@ -18,6 +19,7 @@ import {
 const STORAGE_KEY = "customrecipes";
 
 export default function RecipesFormScreen({ route, navigation }) {
+  const { isDark, colors, toggleTheme } = useTheme();
   const { recipeToEdit, recipeIndex } = route.params || {};
 
   const [title, setTitle] = useState(recipeToEdit?.title || "");
@@ -70,7 +72,7 @@ export default function RecipesFormScreen({ route, navigation }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.heading}>
+      <Text style={[styles.heading, { color: colors.text }]}>
         {recipeToEdit ? "Edit Recipe" : "Add a Recipe"}
       </Text>
 
@@ -78,7 +80,7 @@ export default function RecipesFormScreen({ route, navigation }) {
         placeholder="Recipe title"
         value={title}
         onChangeText={setTitle}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border }]}
       />
 
       <TextInput
@@ -86,7 +88,7 @@ export default function RecipesFormScreen({ route, navigation }) {
         value={image}
         onChangeText={setImage}
         autoCapitalize="none"
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border }]}
       />
 
       {image.trim() ? (
@@ -96,8 +98,8 @@ export default function RecipesFormScreen({ route, navigation }) {
           resizeMode="cover"
         />
       ) : (
-        <View style={styles.imagePlaceholder}>
-          <Text style={styles.placeholderText}>Image preview will appear here</Text>
+        <View style={[styles.imagePlaceholder, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.placeholderText, { color: colors.text }]}>Image preview will appear here</Text>
         </View>
       )}
 
@@ -124,7 +126,7 @@ export default function RecipesFormScreen({ route, navigation }) {
         onPress={() => navigation.goBack()}
         style={styles.cancelButton}
       >
-        <Text style={styles.cancelButtonText}>Cancel</Text>
+        <Text style={[styles.cancelButtonText, { color: colors.text }]}>Cancel</Text>
       </TouchableOpacity>
     </ScrollView>
   );

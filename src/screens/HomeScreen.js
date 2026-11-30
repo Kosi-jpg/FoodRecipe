@@ -1,6 +1,10 @@
+import { useTheme } from "../context/ThemeContext";
 
-import { View, Text, ScrollView, Image, StyleSheet } from "react-native";
-import React, { useState } from "react";
+import { View, Text, ScrollView, Image, StyleSheet, Alert } from "react-native";
+import React, { useState, useCallback } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { supabase } from "../services/supabase";
+import { TouchableOpacity } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
   widthPercentageToDP as wp,
@@ -8,9 +12,80 @@ import {
 } from "react-native-responsive-screen";
 import Categories from "../components/categories";
 import FoodItems from "../components/recipes";
+import { expandedRecipes } from "../data/expandedRecipes";
 
 export default function HomeScreen() {
+  const { isDark, colors, toggleTheme } = useTheme();
   const [activeCategory, setActiveCategory] = useState("Chicken");
+  const navigation = useNavigation();
+  const [currentUser, setCurrentUser] = useState(null);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      const loadProfile = async () => {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) {
+          console.warn("Could not load profile:", error.message);
+          return;
+        }
+
+        const user = data.session?.user;
+
+        if (active && user) {
+          const metadata = user.user_metadata || {};
+          setCurrentUser({
+            id: user.id,
+            name: metadata.display_name || metadata.name || "Chef",
+            email: user.email,
+            avatar: metadata.avatar || "👨‍🍳",
+          });
+        }
+      };
+
+      loadProfile();
+
+      const { data: listener } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          const user = session?.user;
+
+          if (active && user) {
+            const metadata = user.user_metadata || {};
+            setCurrentUser({
+              id: user.id,
+              name: metadata.display_name || metadata.name || "Chef",
+              email: user.email,
+              avatar: metadata.avatar || "👨‍🍳",
+            });
+          } else if (active) {
+            setCurrentUser(null);
+          }
+        }
+      );
+
+      return () => {
+        active = false;
+        listener.subscription.unsubscribe();
+      };
+    }, [])
+  );
+
+
+  
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      Alert.alert("Logout failed", error.message);
+      return;
+    }
+
+    setCurrentUser(null);
+    navigation.reset({ index: 0, routes: [{ name: "Auth" }] });
+  };
+
+
 
   // Hardcoded categories for news
   const [categories, setCategories] = useState([
@@ -94,6 +169,7 @@ export default function HomeScreen() {
 
   // Keep all foods in state (unfiltered list)
   const [allFood, setAllFood] = useState([
+    ...expandedRecipes,
     {
       category:'Beef',
       idFood:'1',
@@ -694,7 +770,7 @@ export default function HomeScreen() {
         }
       ],
     },
-  ]);
+]);
 
   const handleChangeCategory = (category) => {
     setActiveCategory(category);
@@ -706,24 +782,48 @@ export default function HomeScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? "light" : "dark"} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContainer}
         testID="scrollContainer"
       >
         <View style={styles.headerContainer} testID="headerContainer">
-        <Image
-            source={{uri:'https://cdn.pixabay.com/photo/2017/02/23/13/05/avatar-2092113_1280.png'}}
-            style={styles.avatar}
-          />
-          <Text style={styles.greetingText}>Hello, User!</Text>
+          <Text style={styles.avatarEmoji}>{currentUser?.avatar || "👨‍🍳"}</Text>
+          <Text style={[styles.greetingText, { color: colors.text, backgroundColor: colors.surface }]}>
+            Hello, {currentUser?.name || "Chef"}!
+          </Text>
+          <TouchableOpacity
+            onPress={toggleTheme}
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              borderWidth: 1,
+              paddingHorizontal: 10,
+              paddingVertical: 8,
+              borderRadius: 12,
+            }}
+          >
+            <Text style={{ color: colors.text, fontSize: 12, fontWeight: "700" }}>
+              {isDark ? "☀️ Light" : "🌙 Dark"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.logoutButton,
+              { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }
+            ]}
+            onPress={handleLogout}
+          >
+            <Text style={[styles.logoutText, { color: colors.text }]}>Log out</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>Make your own food,</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.title, { color: colors.text }]}>Make your own food,</Text>
+          <Text style={[styles.subtitle, { color: colors.text }]}>
             stay at <Text style={styles.highlight}>home</Text>
           </Text>
         </View>
@@ -763,6 +863,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: hp(2),
     marginTop: hp(-8.5),
+  },
+  avatarEmoji: {
+    fontSize: hp(4),
+  },
+  logoutButton: {
+    backgroundColor: "#FEF3C7",
+    paddingHorizontal: wp(3),
+    paddingVertical: hp(0.8),
+    borderRadius: 10,
+  },
+  logoutText: {
+    color: "#92400E",
+    fontSize: hp(1.5),
+    fontWeight: "600",
   },
   avatar: {
     height: hp(5),
