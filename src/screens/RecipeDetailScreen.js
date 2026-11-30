@@ -1,310 +1,203 @@
-import {View,Text,ScrollView,TouchableOpacity,Image,StyleSheet,} from "react-native";
 import React from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+} from "react-native";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { useDispatch, useSelector } from "react-redux"; // Redux hooks
-import { toggleFavorite } from "../redux/favoritesSlice"; // Redux action
+import { toggleFavorite } from "../redux/favoritesSlice";
 
-export default function RecipeDetailScreen(props) {
-  const recipe = props.route.params; // recipe passed from previous screen
+const recipeKey = (item) =>
+  String(item?.idFood ?? item?.id ?? item?.recipeId ?? item?.title ?? "");
 
-  const dispatch = useDispatch();
-  const favoriterecipes = useSelector(
-    (state) => state.favorites.favoriterecipes
-  );
-  const isFavourite = favoriterecipes?.some(
-    (favrecipe) => favrecipe.idFood === recipe.idFood
-  ); // Check by idrecipe
-
+export default function RecipeDetailScreen({ route }) {
+  const recipe = route.params || {};
   const navigation = useNavigation();
+  const dispatch = useDispatch();
 
-  const handleToggleFavorite = () => {
-    dispatch(toggleFavorite(recipe)); // Dispatch the recipe to favorites
-  };
+  const favorites = useSelector(
+    (state) => state.favorites.favoriterecipes || []
+  );
+
+  const isFavourite = favorites.some(
+    (item) => recipeKey(item) === recipeKey(recipe)
+  );
+
+  const ingredients = Array.isArray(recipe.ingredients)
+    ? recipe.ingredients
+    : [];
+
+  const instructions =
+    recipe.recipeInstructions ||
+    recipe.description ||
+    recipe.cookingDescription ||
+    "No instructions available.";
 
   return (
     <ScrollView
       style={styles.container}
-      showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
     >
-      {/* recipe Image */}
-      <View style={styles.imageContainer} testID="imageContainer">
-     
+      <View style={styles.imageContainer}>
+        {recipe.recipeImage ? (
+          <Image
+            source={{ uri: recipe.recipeImage }}
+            style={styles.recipeImage}
+          />
+        ) : (
+          <View style={styles.imagePlaceholder}>
+            <Text>No recipe image</Text>
+          </View>
+        )}
       </View>
 
-      {/* Back Button and Favorite Button */}
       <View style={styles.topButtonsContainer}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          style={styles.backButton}
+          style={styles.actionButton}
         >
-          <Text>Back</Text>
+          <Text style={styles.actionText}>Back</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
-          onPress={handleToggleFavorite}
-          style={[
-            styles.favoriteButton,
-            {
-              backgroundColor: "white",
-            },
-          ]}
+          onPress={() => dispatch(toggleFavorite(recipe))}
+          style={styles.actionButton}
         >
-          <Text>{isFavourite ? "♥" : "♡"}</Text>
+          <Text style={styles.favoriteText}>
+            {isFavourite ? "♥" : "♡"}
+          </Text>
         </TouchableOpacity>
       </View>
 
-      {/* recipe Description */}
-  
-        <View style={styles.contentContainer}>
-          {/* Title and Category */}
-          <View
-            style={styles.recipeDetailsContainer}
-            testID="recipeDetailsContainer"
-          >
-            <Text style={styles.recipeTitle} testID="recipeTitle">
-         
-              
-              </Text>
-            <Text style={styles.recipeCategory} testID="recipeCategory">
-              </Text>
-          </View>
-          <View style={styles.miscContainer} testID="miscContainer">
-        
-      </View>
+      <View style={styles.contentContainer}>
+        <Text style={styles.recipeTitle}>
+          {recipe.recipeName || recipe.title || "Untitled recipe"}
+        </Text>
 
-      {/* Ingredients */}
-      <View style={styles.sectionContainer}>
-     
-      </View>
+        <Text style={styles.recipeCategory}>
+          {recipe.recipeCategory || recipe.category || "Recipe"}
+          {recipe.recipeOrigin ? ` • ${recipe.recipeOrigin}` : ""}
+        </Text>
 
-      {/* Instructions */}
-      <View style={styles.sectionContainer} testID="sectionContainer">
-        
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Ingredients</Text>
+          {ingredients.length > 0 ? (
+            ingredients.map((item, index) => (
+              <View key={`${item.ingredientName}-${index}`} style={styles.ingredientItem}>
+                <Text style={styles.ingredientText}>
+                  • {item.ingredientName || "Ingredient"}
+                  {item.measure ? ` — ${item.measure}` : ""}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.bodyText}>No ingredients listed.</Text>
+          )}
         </View>
-          {/* Description */}
-         
+
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Instructions</Text>
+          <Text style={styles.bodyText}>{instructions}</Text>
         </View>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "white",
     flex: 1,
+    backgroundColor: "#FFFFFF",
   },
   scrollContent: {
-    paddingBottom: 30,
+    paddingBottom: 35,
   },
   imageContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
+    alignItems: "center",
   },
   recipeImage: {
     width: wp(98),
     height: hp(40),
     borderRadius: 20,
-    borderBottomLeftRadius: 25,
-    borderBottomRightRadius: 25,
     marginTop: 4,
   },
+  imagePlaceholder: {
+    width: wp(98),
+    height: hp(30),
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+    borderRadius: 20,
+  },
   topButtonsContainer: {
-    width: "100%",
     position: "absolute",
+    top: hp(4),
+    width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: hp(4),
+    paddingHorizontal: wp(5),
   },
-  backButton: {
-    padding: 8,
-    borderRadius: 50,
-    marginLeft: wp(5),
-    backgroundColor: "white",
+  actionButton: {
+    backgroundColor: "#FFFFFF",
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+    borderRadius: 20,
   },
-  favoriteButton: {
-    padding: 8,
-    borderRadius: 50,
-    borderWidth: 1,
-    marginRight: wp(5),
+  actionText: {
+    color: "#333333",
+    fontWeight: "600",
   },
-
+  favoriteText: {
+    color: "#E11D48",
+    fontSize: 20,
+  },
   contentContainer: {
-    paddingHorizontal: wp(4),
-    paddingTop: hp(4),
-  },
-  recipeDetailsContainer: {
-    marginBottom: hp(2),
+    paddingHorizontal: wp(5),
+    paddingTop: hp(3),
   },
   recipeTitle: {
     fontSize: hp(3),
     fontWeight: "bold",
-    color: "#4B5563", // text-neutral-700
+    color: "#374151",
   },
   recipeCategory: {
-    fontSize: hp(2),
-    fontWeight: "500",
-    color: "#9CA3AF", // text-neutral-500
+    fontSize: hp(1.8),
+    color: "#9CA3AF",
+    marginTop: 6,
+    marginBottom: hp(2),
   },
   sectionContainer: {
-    marginBottom: hp(2),
+    marginTop: hp(2),
   },
   sectionTitle: {
     fontSize: hp(2.5),
     fontWeight: "bold",
-    color: "#4B5563", // text-neutral-700
-  },
-  descriptionText: {
-    fontSize: hp(1.8),
-    color: "#4B5563", // text-neutral-700
-    textAlign: "justify",
-    lineHeight: hp(2.5),
-  },
-  container: {
-    backgroundColor: "white",
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 30,
-  },
-  imageContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: 20,
-  },
-  recipeImage: {
-    width: wp(98),
-    height: hp(45),
-    borderRadius: 20,
-    marginTop: 4,
-  },
-  topButtonsContainer: {
-    width: "100%",
-    position: "absolute",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: hp(4),
-  },
-  backButton: {
-    padding: 10,
-    borderRadius: 20,
-    backgroundColor: "#f0f0f0",
-    marginLeft: wp(5),
-  },
-  backButtonText: {
-    fontSize: hp(2),
-    color: "#333",
-    fontWeight: "bold",
-  },
-  favoriteButton: {
-    padding: 10,
-    borderRadius: 20,
-    marginRight: wp(5),
-  },
-  favoriteButtonText: {
-    fontSize: hp(2),
-    color: "red",
-  },
-  mealName: {
-    fontSize: hp(4),
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "center",
-    marginVertical: 10,
-    fontFamily: "Roboto",
-  },
-  mealCategory: {
-    fontSize: hp(2),
-    color: "#666",
-    textAlign: "center",
-    marginBottom: 20,
-    fontFamily: "Roboto",
-  },
-  miscContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginBottom: 20,
-    paddingHorizontal: wp(4),
-  },
-  miscItem: {
-    alignItems: "center",
-    backgroundColor: "#F5F5F5",
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 10,
-    elevation: 3,
-  },
-  miscIcon: {
-    fontSize: hp(3.5),
-    marginBottom: 5,
-  },
-  miscText: {
-    fontSize: hp(2),
-    fontWeight: "600",
-    fontFamily: "Lato",
-  },
-  sectionContainer: {
-    marginHorizontal: wp(5),
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: hp(2.8),
-    fontWeight: "bold",
-    color: "#333",
-    marginBottom: 10,
-    fontFamily: "Lato",
-  },
-  ingredientsList: {
-    marginLeft: wp(4),
+    color: "#374151",
+    marginBottom: 12,
   },
   ingredientItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: hp(1),
-    padding: 10,
     backgroundColor: "#FFF9E1",
+    padding: 11,
     borderRadius: 8,
-    elevation: 2,
-  },
-  ingredientBullet: {
-    backgroundColor: "#FFD700",
-    borderRadius: 50,
-    height: hp(1.5),
-    width: hp(1.5),
-    marginRight: wp(2),
+    marginBottom: 8,
   },
   ingredientText: {
-    fontSize: hp(1.9),
-    color: "#333",
-    fontFamily: "Lato",
+    fontSize: hp(1.8),
+    color: "#374151",
   },
-  instructionsText: {
-    fontSize: hp(2),
-    color: "#444",
-    lineHeight: hp(3),
-    textAlign: "justify",
-    fontFamily: "Lato",
-  },
-  videoLink: {
-    fontSize: hp(2.2),
-    color: "#1E90FF",
-    textDecorationLine: "underline",
-    marginTop: 10,
-    fontFamily: "Roboto",
-  },
-  notFoundContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  notFoundText: {
-    fontSize: hp(3),
-    fontWeight: "bold",
-    color: "#D9534F",
+  bodyText: {
+    fontSize: hp(1.8),
+    color: "#4B5563",
+    lineHeight: hp(2.8),
   },
 });
