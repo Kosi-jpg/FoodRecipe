@@ -828,7 +828,26 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        <View testID="categoryList">
+        
+        <View style={{ width: "92%", maxWidth: 1100, alignSelf: "center", marginBottom: 24, flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("MealPlanner")}
+            style={{ flex: 1, minWidth: 190, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 15, padding: 16 }}
+          >
+            <Text style={{ fontSize: 23, marginBottom: 5 }}>📅</Text>
+            <Text style={{ color: colors.text, fontWeight: "800", fontSize: 14 }}>Meal Planner</Text>
+            <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Plan your week</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("ShoppingList")}
+            style={{ flex: 1, minWidth: 190, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 15, padding: 16 }}
+          >
+            <Text style={{ fontSize: 23, marginBottom: 5 }}>🛒</Text>
+            <Text style={{ color: colors.text, fontWeight: "800", fontSize: 14 }}>Shopping List</Text>
+            <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Track ingredients</Text>
+          </TouchableOpacity>
+        </View>
+<View testID="categoryList">
           <Categories
             categories={categories}
             activeCategory={activeCategory}
@@ -854,28 +873,34 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     paddingBottom: 50,
-    paddingTop: hp(14), // pt-14 equivalent
+    paddingTop: 24,
+    width: "100%",
+    alignItems: "stretch",
   },
   headerContainer: {
-    marginHorizontal: wp(4), // mx-4 equivalent
+    width: "92%",
+    maxWidth: 1100,
+    alignSelf: "center",
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: hp(2),
-    marginTop: hp(-8.5),
+    gap: 10,
+    marginBottom: 24,
+    marginTop: 0,
   },
   avatarEmoji: {
-    fontSize: hp(4),
+    fontSize: 32,
   },
   logoutButton: {
     backgroundColor: "#FEF3C7",
-    paddingHorizontal: wp(3),
-    paddingVertical: hp(0.8),
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 10,
   },
   logoutText: {
     color: "#92400E",
-    fontSize: hp(1.5),
+    fontSize: 12,
     fontWeight: "600",
   },
   avatar: {
@@ -883,26 +908,28 @@ const styles = StyleSheet.create({
     width: hp(5.5),
   },
   greetingText: {
-    fontSize: hp(1.7),
+    fontSize: 13,
     color: "#52525B", // neutral-600
     fontWeight: "600", // font-semibold
     backgroundColor: "#F3F4F6", // gray-100
-    paddingHorizontal: wp(2), // px-2
-    paddingVertical: hp(0.5), // py-1
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 9999, // full rounded
     textAlign: "center",
   },
   titleContainer: {
-    marginHorizontal: wp(4), // mx-4
-    marginBottom: hp(2), // mb-2
+    width: "92%",
+    maxWidth: 1100,
+    alignSelf: "center",
+    marginBottom: 22,
   },
   title: {
-    fontSize: hp(3.8),
+    fontSize: 34,
     fontWeight: "600", // font-semibold
     color: "#52525B", // neutral-600
   },
   subtitle: {
-    fontSize: hp(3.8),
+    fontSize: 34,
     fontWeight: "600", // font-semibold
     color: "#52525B", // neutral-600
   },
