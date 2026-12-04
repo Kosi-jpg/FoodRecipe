@@ -65,6 +65,7 @@ export default function AuthScreen({ navigation }) {
           email: cleanEmail,
           password,
           options: {
+            emailRedirectTo: "https://food-recipe-seven-bice.vercel.app/",
             data: {
               display_name: name.trim(),
               avatar,
