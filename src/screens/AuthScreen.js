@@ -23,6 +23,7 @@ export default function AuthScreen({ navigation }) {
   const [password, setPassword] = useState("");
   const [avatar, setAvatar] = useState("👨‍🍳");
   const [loading, setLoading] = useState(false);
+  const [showResend, setShowResend] = useState(false);
 
   const enterHome = (user) => {
     const metadata = user.user_metadata || {};
@@ -37,6 +38,38 @@ export default function AuthScreen({ navigation }) {
       index: 0,
       routes: [{ name: "Home", params: { profile } }],
     });
+  };
+
+  const handleResendVerification = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      Alert.alert("Email required", "Enter the email address you used to sign up.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: cleanEmail,
+        options: {
+          emailRedirectTo: "https://food-recipe-seven-bice.vercel.app/",
+        },
+      });
+
+      if (error) throw error;
+
+      Alert.alert(
+        "Verification email requested",
+        "If your account needs verification, Supabase will send a new email. Check your inbox and spam folder."
+      );
+    } catch (error) {
+      Alert.alert("Could not resend email", error.message || "Please try again later.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -83,6 +116,7 @@ export default function AuthScreen({ navigation }) {
             "Your account was created. Confirm your email, then return here and log in."
           );
           setIsSignup(false);
+          setShowResend(true);
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -97,10 +131,22 @@ export default function AuthScreen({ navigation }) {
         }
       }
     } catch (error) {
-      Alert.alert(
-        isSignup ? "Signup failed" : "Login failed",
-        error.message || "Please try again."
-      );
+      const isUnverified =
+        error.code === "email_not_confirmed" ||
+        /email not confirmed/i.test(error.message || "");
+
+      if (!isSignup && isUnverified) {
+        setShowResend(true);
+        Alert.alert(
+          "Verify your email first",
+          "Your account exists, but your email address has not been verified yet. Please verify it before logging in. You can request another verification email below."
+        );
+      } else {
+        Alert.alert(
+          isSignup ? "Signup failed" : "Login failed",
+          error.message || "Please try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -198,6 +244,18 @@ export default function AuthScreen({ navigation }) {
           )}
         </TouchableOpacity>
 
+        {showResend && !isSignup && (
+          <TouchableOpacity
+            onPress={handleResendVerification}
+            disabled={loading}
+            style={[styles.resendButton, { borderColor: colors.primary }]}
+          >
+            <Text style={[styles.resendText, { color: colors.primary }]}>
+              Resend verification email
+            </Text>
+          </TouchableOpacity>
+        )}
+
         <TouchableOpacity
           onPress={() => setIsSignup(!isSignup)}
           disabled={loading}
@@ -250,6 +308,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   primaryButtonText: { color: "#FFFFFF", fontSize: 17, fontWeight: "bold" },
+  resendButton: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 13,
+    alignItems: "center",
+    marginTop: 14,
+  },
+  resendText: { fontSize: 15, fontWeight: "600" },
   switchText: { textAlign: "center", marginTop: 22, fontWeight: "600" },
   note: { textAlign: "center", fontSize: 11, marginTop: 24 },
 });
