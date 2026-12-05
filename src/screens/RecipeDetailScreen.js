@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -8,6 +9,8 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  Animated,
+  Easing,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
@@ -94,6 +97,39 @@ function InfoCard({ value, label, colors }) {
   );
 }
 
+function AnimatedIngredientCheckbox({ checked, colors }) {
+  const scale = React.useRef(new Animated.Value(1)).current;
+
+  React.useEffect(() => {
+    Animated.spring(scale, {
+      toValue: checked ? 1.12 : 1,
+      friction: 5,
+      tension: 160,
+      useNativeDriver: true,
+    }).start();
+  }, [checked, scale]);
+
+  return (
+    <Animated.View
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 6,
+        borderWidth: 2,
+        borderColor: checked ? colors.primary : colors.muted,
+        backgroundColor: checked ? colors.primary : "transparent",
+        alignItems: "center",
+        justifyContent: "center",
+        transform: [{ scale }],
+      }}
+    >
+      {checked && (
+        <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>✓</Text>
+      )}
+    </Animated.View>
+  );
+}
+
 export default function RecipeDetailScreen({ route }) {
   const { colors } = useTheme();
   const recipe = route.params || {};
@@ -142,6 +178,41 @@ export default function RecipeDetailScreen({ route }) {
   const noteKey = `foodie_recipe_note_${recipeKey(recipe) || title}`;
   const [personalNote, setPersonalNote] = React.useState("");
   const [noteStatus, setNoteStatus] = React.useState("loading");
+  const pageEntrance = React.useRef(new Animated.Value(0)).current;
+  const favoriteScale = React.useRef(new Animated.Value(1)).current;
+
+  const handleFavoritePress = () => {
+    Animated.sequence([
+      Animated.spring(favoriteScale, {
+        toValue: 1.35,
+        friction: 3,
+        tension: 180,
+        useNativeDriver: true,
+      }),
+      Animated.spring(favoriteScale, {
+        toValue: 1,
+        friction: 4,
+        tension: 140,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    dispatch(toggleFavorite(recipe));
+  };
+
+
+  React.useEffect(() => {
+    const animation = Animated.timing(pageEntrance, {
+      toValue: 1,
+      duration: 480,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+
+    animation.start();
+    return () => animation.stop();
+  }, [pageEntrance]);
+
 
   React.useEffect(() => {
     let active = true;
@@ -175,10 +246,19 @@ export default function RecipeDetailScreen({ route }) {
   };
 
   return (
-    <ScrollView
+    <Animated.ScrollView
       style={[
         styles.container,
         { backgroundColor: colors.background },
+        {
+          opacity: pageEntrance,
+          transform: [{
+            translateY: pageEntrance.interpolate({
+              inputRange: [0, 1],
+              outputRange: [14, 0],
+            }),
+          }],
+        },
       ]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
@@ -207,20 +287,25 @@ export default function RecipeDetailScreen({ route }) {
           <View style={styles.topButtonsContainer}>
             <TouchableOpacity
               onPress={() => navigation.goBack()}
-              style={styles.actionButton}
+              style={styles.backCircleButton}
               activeOpacity={0.8}
             >
-              <Text style={styles.actionText}>‹  Back</Text>
+              <Text style={styles.backCircleText}>‹</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => dispatch(toggleFavorite(recipe))}
+              onPress={handleFavoritePress}
               style={styles.actionButton}
               activeOpacity={0.8}
             >
-              <Text style={styles.favoriteText}>
+              <Animated.Text
+                style={[
+                  styles.favoriteText,
+                  { transform: [{ scale: favoriteScale }] },
+                ]}
+              >
                 {isFavourite ? "♥" : "♡"}
-              </Text>
+              </Animated.Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -306,22 +391,10 @@ export default function RecipeDetailScreen({ route }) {
                     { borderBottomColor: colors.border },
                   ]}
                 >
-                  <View
-                    style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: 6,
-                      borderWidth: 2,
-                      borderColor: checkedIngredients[index] ? colors.primary : colors.muted,
-                      backgroundColor: checkedIngredients[index] ? colors.primary : "transparent",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {checkedIngredients[index] && (
-                      <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>✓</Text>
-                    )}
-                  </View>
+                  <AnimatedIngredientCheckbox
+                    checked={!!checkedIngredients[index]}
+                    colors={colors}
+                  />
                   <Text
                     style={[
                       styles.ingredientText,
@@ -538,7 +611,7 @@ export default function RecipeDetailScreen({ route }) {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
@@ -548,6 +621,7 @@ const styles = StyleSheet.create({
   },
 
   scrollContent: {
+    paddingTop: 16,
     paddingBottom: 50,
   },
 
@@ -604,6 +678,31 @@ const styles = StyleSheet.create({
     color: "#292524",
     fontSize: 14,
     fontWeight: "700",
+  },
+
+  backCircleButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 0,
+    elevation: 3,
+    shadowColor: "#000000",
+    shadowOpacity: 0.12,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+  },
+
+  backCircleText: {
+    color: "#292524",
+    fontSize: 32,
+    lineHeight: 36,
+    fontWeight: "500",
+    textAlign: "center",
+    includeFontPadding: false,
+    marginTop: -3,
   },
 
   favoriteText: {

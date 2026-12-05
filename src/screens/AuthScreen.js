@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React, { useState } from "react";
 import {
   View,
@@ -277,7 +278,12 @@ export default function AuthScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: "center", padding: 26 },
+  content: {
+    flexGrow: 1,
+    justifyContent: "center",
+    ...pageSpacing,
+  },
+
   logo: { fontSize: 55, textAlign: "center" },
   title: { fontSize: 38, fontWeight: "bold", textAlign: "center" },
   subtitle: { fontSize: 17, textAlign: "center", marginBottom: 28 },

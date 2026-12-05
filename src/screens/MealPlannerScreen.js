@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
@@ -530,7 +531,10 @@ export default function MealPlannerScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   loading: { alignItems: "center", justifyContent: "center" },
-  content: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 50 },
+  content: {
+    ...pageSpacing,
+  },
+
   page: { width: "100%", maxWidth: 900, alignSelf: "center" },
   backButton: {
     alignSelf: "flex-start",

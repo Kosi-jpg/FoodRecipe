@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -16,7 +17,7 @@ import {
   saveStoredData,
 } from "../utils/foodieTools";
 
-export default function ShoppingListScreen() {
+export default function ShoppingListScreen({ navigation }) {
   const { colors } = useTheme();
   const [items, setItems] = useState([]);
   const [newItem, setNewItem] = useState("");
@@ -142,6 +143,19 @@ export default function ShoppingListScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={[styles.backButton, { backgroundColor: colors.card || colors.surface }]}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Text style={[styles.backButtonText, { color: colors.primary }]}>
+            ← Back
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.heading, { color: colors.text }]}>Shopping List</Text>
         <Text style={[styles.subtitle, { color: colors.muted }]}>
@@ -313,7 +327,31 @@ export default function ShoppingListScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   loading: { alignItems: "center", justifyContent: "center" },
-  content: { padding: 20, paddingBottom: 50, width: "100%", maxWidth: 950, alignSelf: "center" },
+  topBar: {
+    width: "100%",
+    maxWidth: 950,
+    alignSelf: "center",
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+  },
+  backButton: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  backButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  content: {
+    ...pageFrame,
+    ...pageSpacing,
+    maxWidth: 950,
+  },
+
   heading: { fontSize: 29, fontWeight: "800", marginBottom: 6 },
   subtitle: { fontSize: 14, lineHeight: 21, marginBottom: 22 },
   summary: {

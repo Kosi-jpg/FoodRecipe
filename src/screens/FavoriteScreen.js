@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React from "react";
 import {
   View, Text, FlatList, Image, StyleSheet,
@@ -110,13 +111,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    width: "100%",
+    ...pageFrame,
+    ...pageSpacing,
     maxWidth: 1000,
-    alignSelf: "center",
     flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 28,
   },
+
   backButton: {
     alignSelf: "flex-start",
     borderWidth: 1,

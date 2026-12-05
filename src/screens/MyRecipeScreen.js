@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React, { useCallback, useState } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, Image,
@@ -274,13 +275,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
-    width: "100%",
+    ...pageFrame,
+    ...pageSpacing,
     maxWidth: 1180,
-    alignSelf: "center",
-    paddingHorizontal: 20,
-    paddingTop: 22,
+    flex: 1,
   },
+
   topBar: {
     flexDirection: "row",
     justifyContent: "space-between",

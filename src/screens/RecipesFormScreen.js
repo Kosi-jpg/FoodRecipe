@@ -1,3 +1,4 @@
+import { pageSpacing, pageFrame } from "../styles/layout";
 import React, { useEffect, useRef, useState } from "react";
 import {
   View,
@@ -318,9 +319,9 @@ export default function RecipesFormScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 30,
+    ...pageSpacing,
   },
+
   form: {
     width: "100%",
     maxWidth: 780,

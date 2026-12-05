@@ -1,6 +1,6 @@
 import { useTheme } from "../context/ThemeContext";
 
-import { View, Text, ScrollView, Image, StyleSheet, Alert } from "react-native";
+import { View, Text, ScrollView, Image, StyleSheet, Alert, useWindowDimensions, Pressable } from "react-native";
 import React, { useState, useCallback } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { supabase } from "../services/supabase";
@@ -16,6 +16,7 @@ import { expandedRecipes } from "../data/expandedRecipes";
 
 export default function HomeScreen() {
   const { isDark, colors, toggleTheme } = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
   const [activeCategory, setActiveCategory] = useState("Chicken");
   const navigation = useNavigation();
   const [currentUser, setCurrentUser] = useState(null);
@@ -72,7 +73,7 @@ export default function HomeScreen() {
   );
 
 
-  
+
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
 
@@ -93,31 +94,31 @@ export default function HomeScreen() {
       idCategory: "1",
       strCategory: "Beef",
       strCategoryThumb: "https://www.themealdb.com/images/category/beef.png",
-      
+
       },
     {
       idCategory: "2",
       strCategory: "Chicken",
       strCategoryThumb: "https://www.themealdb.com/images/category/chicken.png",
-     
+
     },
     {
       idCategory: "3",
       strCategory: "Dessert",
       strCategoryThumb: "https://www.themealdb.com/images/category/dessert.png",
-      
+
     },
     {
       idCategory: "4",
       strCategory: "Lamb",
       strCategoryThumb: "https://www.themealdb.com/images/category/lamb.png",
-      
+
     },
     {
       idCategory: "5",
       strCategory: "Miscellaneous",
       strCategoryThumb: "https://www.themealdb.com/images/category/miscellaneous.png",
-      
+
       },
       {
         idCategory: "6",
@@ -164,7 +165,7 @@ export default function HomeScreen() {
         strCategory: "Goat",
         strCategoryThumb: "https://images.unsplash.com/photo-1619711667542-c049700dd9e0?q=80&w=1888&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       },
-      
+
   ]);
 
   // Keep all foods in state (unfiltered list)
@@ -245,7 +246,7 @@ export default function HomeScreen() {
           measure: "pinch"
         }
       ],
-       
+
 
     },
     {
@@ -488,8 +489,8 @@ export default function HomeScreen() {
           ingredientName: "Pepper",
           measure: "pinch"
         }
-      ],       
-        
+      ],
+
     },
     {
       idFood:'6',
@@ -546,8 +547,8 @@ export default function HomeScreen() {
           measure: "6 small"
         }
       ],
-      
-        
+
+
     },
     {
       idCategory: "2",
@@ -789,64 +790,102 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContainer}
         testID="scrollContainer"
       >
-        <View style={styles.headerContainer} testID="headerContainer">
-          <Text style={styles.avatarEmoji}>{currentUser?.avatar || "👨‍🍳"}</Text>
-          <Text style={[styles.greetingText, { color: colors.text, backgroundColor: colors.surface }]}>
-            Hello, {currentUser?.name || "Chef"}!
-          </Text>
-          <TouchableOpacity
-            onPress={toggleTheme}
-            style={{
+
+          <View style={[styles.headerContainer, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="headerContainer">
+            <View style={styles.headerLeft}>
+              <Text style={[styles.greetingText, { color: colors.text }]}>
+                Hello, {currentUser?.name || "Chef"}!
+              </Text>
+              <Text style={[styles.greetingSubtitle, { color: colors.muted }]}>
+                Ready to cook something delicious?
+              </Text>
+            </View>
+<View style={styles.headerIconGroup}>
+            <TouchableOpacity
+              onPress={toggleTheme}
+              accessibilityLabel={isDark ? "Switch to light theme" : "Switch to dark theme"}
+              style={[styles.headerIconButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            >
+              <Text style={{ color: colors.text, fontSize: 21 }}>
+                {isDark ? "☀" : "☾"}
+              </Text>
+            </TouchableOpacity>
+
+            {screenWidth >= 768 && (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("Profile")}
+                accessibilityLabel="Profile"
+                style={[styles.headerIconButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              >
+                <Text style={{ color: colors.text, fontSize: 22 }}>♙</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+
+        {screenWidth >= 768 && (
+          <View style={[styles.desktopToolsBar, {
+            backgroundColor: colors.surface,
+            borderColor: colors.border
+          }]}>
+            {[
+              { icon: "▦", label: "Meal Planner", route: "MealPlanner" },
+              { icon: "✓", label: "Shopping List", route: "ShoppingList" },
+              { icon: "✦", label: "Recommendations", route: "Recommendations" },
+            ].map((item) => (
+              <Pressable
+                key={item.route}
+                activeOpacity={0.75}
+                onPress={() => navigation.navigate(
+                  item.route,
+                  item.route === "Recommendations" ? { foods: allFood } : undefined
+                )}
+                style={({ pressed, hovered }) => [
+                  styles.desktopToolButton,
+                  hovered && { backgroundColor: colors.background, borderRadius: 12 },
+                  pressed && styles.navPressed,
+                ]}
+              >
+                <Text style={[styles.desktopToolIcon, { color: colors.primary }]}>
+                  {item.icon}
+                </Text>
+                <Text style={[styles.desktopToolLabel, { color: colors.text }]}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <View
+          style={[
+            styles.titleContainer,
+            {
               backgroundColor: colors.surface,
               borderColor: colors.border,
-              borderWidth: 1,
-              paddingHorizontal: 10,
-              paddingVertical: 8,
-              borderRadius: 12,
-            }}
-          >
-            <Text style={{ color: colors.text, fontSize: 12, fontWeight: "700" }}>
-              {isDark ? "☀️ Light" : "🌙 Dark"}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
+            },
+          ]}
+        >
+          <Text style={styles.heroEyebrow}>YOUR KITCHEN, YOUR RULES</Text>
+          <Text
             style={[
-              styles.logoutButton,
-              { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }
+              styles.title,
+              {
+                color: colors.text,
+                fontSize: screenWidth < 400 ? 29 : screenWidth < 700 ? 35 : 42,
+                lineHeight: screenWidth < 400 ? 36 : screenWidth < 700 ? 43 : 51,
+              },
             ]}
-            onPress={handleLogout}
           >
-            <Text style={[styles.logoutText, { color: colors.text }]}>Log out</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.titleContainer}>
-          <Text style={[styles.title, { color: colors.text }]}>Make your own food,</Text>
-          <Text style={[styles.subtitle, { color: colors.text }]}>
-            stay at <Text style={styles.highlight}>home</Text>
+            Make your own food, stay at <Text style={styles.highlight}>home.</Text>
+          </Text>
+          <Text style={[styles.heroDescription, { color: colors.muted }]}>
+            Discover recipes, save your favourites, and find your next
+            delicious idea.
           </Text>
         </View>
 
-        
-        <View style={{ width: "92%", maxWidth: 1100, alignSelf: "center", marginBottom: 24, flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("MealPlanner")}
-            style={{ flex: 1, minWidth: 190, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 15, padding: 16 }}
-          >
-            <Text style={{ fontSize: 23, marginBottom: 5 }}>📅</Text>
-            <Text style={{ color: colors.text, fontWeight: "800", fontSize: 14 }}>Meal Planner</Text>
-            <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Plan your week</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("ShoppingList")}
-            style={{ flex: 1, minWidth: 190, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 15, padding: 16 }}
-          >
-            <Text style={{ fontSize: 23, marginBottom: 5 }}>🛒</Text>
-            <Text style={{ color: colors.text, fontWeight: "800", fontSize: 14 }}>Shopping List</Text>
-            <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Track ingredients</Text>
-          </TouchableOpacity>
-        </View>
+
 <View testID="categoryList">
           <Categories
             categories={categories}
@@ -854,14 +893,50 @@ export default function HomeScreen() {
             handleChangeCategory={handleChangeCategory}
           />
         </View>
-
-        <View testID="foodList">
-            <FoodItems
-              categories={categories}
-              foods={filteredfoods}
-            />
-          </View>
+<View testID="foodList">
+          <FoodItems
+            categories={categories}
+            foods={filteredfoods}
+          />
+        </View>
       </ScrollView>
+
+      {screenWidth < 768 && (
+        <View style={[styles.mobileBottomBar, {
+          backgroundColor: colors.surface,
+          borderColor: colors.border
+        }]}>
+          {[
+            { icon: "⌂", label: "Home", route: "Home" },
+            { icon: "▦", label: "Planner", route: "MealPlanner" },
+            { icon: "✓", label: "Shopping", route: "ShoppingList" },
+            { icon: "✦", label: "Ideas", route: "Recommendations" },
+            { icon: "♙", label: "Profile", route: "Profile" }
+          ].map((item) => (
+            <Pressable
+              key={item.route}
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate(
+                item.route,
+                item.route === "Recommendations" ? { foods: allFood } : undefined
+              )}
+              style={({ pressed, hovered }) => [
+                styles.mobileNavItem,
+                hovered && { backgroundColor: colors.background, borderRadius: 12 },
+                pressed && styles.navPressed,
+              ]}
+              accessibilityLabel={item.label}
+            >
+              <Text style={[styles.mobileNavIcon, { color: colors.primary }]}>
+                {item.icon}
+              </Text>
+              <Text style={[styles.mobileNavLabel, { color: colors.text }]}>
+                {item.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -869,71 +944,186 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF", // white
+    backgroundColor: "#FFFFFF",
   },
   scrollContainer: {
-    paddingBottom: 50,
-    paddingTop: 24,
+    paddingBottom: 105,
+    paddingTop: 28,
     width: "100%",
     alignItems: "stretch",
   },
   headerContainer: {
     width: "92%",
-    maxWidth: 1100,
+    maxWidth: 1380,
     alignSelf: "center",
     flexDirection: "row",
-    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 10,
-    marginBottom: 24,
+    flexWrap: "wrap",
+    gap: 16,
+    marginBottom: 22,
     marginTop: 0,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderWidth: 1,
+    borderRadius: 20,
+  },
+  headerLeft: {
+    flex: 1,
+    minWidth: 220,
+  },
+  headerActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 9,
+    marginTop: 13,
+  },
+  headerButton: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+  },
+  desktopToolsBar: {
+    width: "92%",
+    maxWidth: 1380,
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    marginBottom: 28,
+  },
+  desktopToolButton: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 5,
+  },
+  navPressed: {
+    transform: [{ scale: 0.96 }],
+    opacity: 0.82,
+  },
+  desktopToolIcon: {
+    fontSize: 21,
+    fontWeight: "800",
+  },
+  desktopToolLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  mobileBottomBar: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    minHeight: 70,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    borderTopWidth: 1,
+    paddingTop: 8,
+    paddingBottom: 12,
+    paddingHorizontal: 4,
+    zIndex: 20,
+    elevation: 12,
+  },
+  mobileNavItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+    minHeight: 48,
+  },
+  mobileNavIcon: {
+    fontSize: 23,
+    fontWeight: "700",
+  },
+  mobileNavLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  headerIconGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  headerIconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatarEmoji: {
-    fontSize: 32,
+    fontSize: 30,
+    marginRight: 4,
   },
   logoutButton: {
-    backgroundColor: "#FEF3C7",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
   logoutText: {
-    color: "#92400E",
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   avatar: {
     height: hp(5),
     width: hp(5.5),
   },
   greetingText: {
+    fontSize: 27,
+    fontWeight: "800",
+    letterSpacing: -0.7,
+  },
+  greetingSubtitle: {
     fontSize: 13,
-    color: "#52525B", // neutral-600
-    fontWeight: "600", // font-semibold
-    backgroundColor: "#F3F4F6", // gray-100
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 9999, // full rounded
-    textAlign: "center",
+    marginTop: 5,
   },
   titleContainer: {
     width: "92%",
-    maxWidth: 1100,
+    maxWidth: 1380,
     alignSelf: "center",
-    marginBottom: 22,
+    marginBottom: 28,
+    paddingHorizontal: 30,
+    paddingVertical: 27,
+    borderWidth: 1,
+    borderRadius: 22,
+  },
+  heroEyebrow: {
+    color: "#D97706",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.8,
+    marginBottom: 12,
+  },
+  heroDescription: {
+    fontSize: 14,
+    lineHeight: 22,
+    marginTop: 13,
+    maxWidth: 520,
   },
   title: {
-    fontSize: 34,
-    fontWeight: "600", // font-semibold
-    color: "#52525B", // neutral-600
+    fontSize: 42,
+    fontWeight: "800",
+    letterSpacing: -1.2,
+    lineHeight: 51,
   },
   subtitle: {
-    fontSize: 34,
-    fontWeight: "600", // font-semibold
-    color: "#52525B", // neutral-600
+    fontSize: 42,
+    fontWeight: "800",
+    letterSpacing: -1.2,
+    lineHeight: 51,
   },
   highlight: {
-    color: "#F59E0B", // amber-400
+    color: "#F59E0B",
   },
 });

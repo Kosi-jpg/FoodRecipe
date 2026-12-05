@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import { pageSpacing, pageFrame } from "../styles/layout";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  Animated,
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 
@@ -173,6 +175,35 @@ export default function CookingModeScreen({ route, navigation }) {
     ? ((currentStep + 1) / steps.length) * 100
     : 0;
 
+  const progressAnimation = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef(null);
+  const previousStepRef = useRef(currentStep);
+  const stepTransition = useRef(new Animated.Value(1)).current;
+
+
+  useEffect(() => {
+    Animated.timing(progressAnimation, {
+      toValue: progress,
+      duration: 350,
+      useNativeDriver: false,
+    }).start();
+  }, [progress, progressAnimation]);
+
+  useEffect(() => {
+    if (previousStepRef.current === currentStep) return;
+
+    previousStepRef.current = currentStep;
+    scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+
+    stepTransition.setValue(0);
+    Animated.timing(stepTransition, {
+      toValue: 1,
+      duration: 230,
+      useNativeDriver: true,
+    }).start();
+  }, [currentStep, stepTransition]);
+
+
   const guidance = steps.length
     ? getGuidance(steps[currentStep], recipe)
     : null;
@@ -183,6 +214,7 @@ export default function CookingModeScreen({ route, navigation }) {
 
   return (
     <ScrollView
+      ref={scrollViewRef}
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={styles.page}
       showsVerticalScrollIndicator={false}
@@ -238,6 +270,7 @@ export default function CookingModeScreen({ route, navigation }) {
         </View>
       ) : (
         <>
+
           <View style={[styles.progressCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.progressRow}>
               <Text style={{ color: colors.muted, fontWeight: "600" }}>
@@ -249,11 +282,14 @@ export default function CookingModeScreen({ route, navigation }) {
             </View>
 
             <View style={[styles.track, { backgroundColor: colors.border }]}>
-              <View
+              <Animated.View
                 style={[
                   styles.fill,
                   {
-                    width: `${progress}%`,
+                    width: progressAnimation.interpolate({
+                    inputRange: [0, 100],
+                    outputRange: ["0%", "100%"],
+                  }),
                     backgroundColor: colors.primary,
                   },
                 ]}
@@ -265,6 +301,17 @@ export default function CookingModeScreen({ route, navigation }) {
             </Text>
           </View>
 
+          <Animated.View
+            style={{
+              opacity: stepTransition,
+              transform: [{
+                translateY: stepTransition.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [10, 0],
+                }),
+              }],
+            }}
+          >
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.sectionHeading, { color: colors.primary }]}>
               ORIGINAL RECIPE INSTRUCTION
@@ -295,6 +342,7 @@ export default function CookingModeScreen({ route, navigation }) {
               colors={colors}
             />
           </View>
+          </Animated.View>
 
           <View style={[styles.ingredientsCard, { backgroundColor: colors.surface }]}>
             <Text style={[styles.sectionHeading, { color: colors.primary }]}>
@@ -328,10 +376,11 @@ export default function CookingModeScreen({ route, navigation }) {
             </Text>
           </View>
 
+
           <View style={styles.controls}>
             <TouchableOpacity
               disabled={currentStep === 0}
-              onPress={() => setCurrentStep((value) => value - 1)}
+              onPress={() => setCurrentStep(currentStep - 1)}
               style={[
                 styles.secondaryButton,
                 {
@@ -350,7 +399,7 @@ export default function CookingModeScreen({ route, navigation }) {
                 if (currentStep === steps.length - 1) {
                   setFinished(true);
                 } else {
-                  setCurrentStep((value) => value + 1);
+                  setCurrentStep(currentStep + 1);
                 }
               }}
               style={[styles.primaryButton, { backgroundColor: colors.primary }]}
@@ -368,13 +417,12 @@ export default function CookingModeScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   page: {
-    width: "100%",
+    ...pageFrame,
+    ...pageSpacing,
     maxWidth: 850,
-    alignSelf: "center",
-    padding: 24,
-    paddingTop: 35,
-    paddingBottom: 60,
+    paddingTop: 58,
   },
+
   label: {
     fontSize: 11,
     fontWeight: "800",
